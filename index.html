@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zachary Ismail - Software Engineer Portfolio</title>
+    
+    <!-- 1. Load Tailwind CSS (Styling) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. Load React (The Core Library) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- 3. Load Babel (Allows us to write JSX code in the browser) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        
+        /* The custom timeline line is no longer needed since the Experience section is removed */
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200">
+    
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        
+        // --- Icons (Embedded directly to prevent loading errors) ---
+        const Icon = ({ children, ...props }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+                {children}
+            </svg>
+        );
+
+        const Briefcase = (props) => <Icon {...props}><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></Icon>;
+        const Terminal = (props) => <Icon {...props}><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></Icon>;
+        const Layout = (props) => <Icon {...props}><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="3" x2="21" y1="9" y2="9"/><line x1="9" x2="9" y1="21" y2="9"/></Icon>;
+        const Monitor = (props) => <Icon {...props}><rect width="20" height="14" x="2" y="3" rx="2" ry="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></Icon>;
+        const Video = (props) => <Icon {...props}><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></Icon>;
+        const PenTool = (props) => <Icon {...props}><path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="m2 2 7.586 7.586"/><circle cx="11" cy="11" r="2"/></Icon>;
+        const Calculator = (props) => <Icon {...props}><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="18" y2="14"/><path d="M12 18h.01"/><path d="M8 18h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/></Icon>;
+        const Check = (props) => <Icon {...props}><path d="M20 6 9 17l-5-5"/></Icon>;
+        const Github = (props) => <Icon {...props}><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></Icon>;
+        const Twitter = (props) => <Icon {...props}><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></Icon>;
+        const Linkedin = (props) => <Icon {...props}><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></Icon>;
+        const Mail = (props) => <Icon {...props}><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></Icon>;
+        const Menu = (props) => <Icon {...props}><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></Icon>;
+        const X = (props) => <Icon {...props}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></Icon>;
+        const ChevronRight = (props) => <Icon {...props}><path d="m9 18 6-6-6-6"/></Icon>;
+        const Code2 = (props) => <Icon {...props}><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></Icon>;
+        const ExternalLink = (props) => <Icon {...props}><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></Icon>;
+        
+        // --- Data ---
+        const SKILLS = [
+            "React", "Node.js", "TypeScript", 
+            "HTML/CSS", "JavaScript", 
+            "Web Design","QuickBooks", 
+            "Premiere Pro"
+        ];
+
+        const PORTFOLIO_ITEMS = [
+            {
+                id: 1,
+                title: "Scalable E-Commerce Backend",
+                category: "Web Developer",
+                tool: "Node.js / Database",
+                description: "Designing and implementing a robust, secure e-commerce backend with microservices architecture for high traffic.",
+                link: "https://github.com", // Example Link
+                image: "https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 2,
+                title: "Corporate Payroll System",
+                category: "Computerised Accounting",
+                tool: "QuickBooks / Sage",
+                description: "Managing financial records efficiently to improve accuracy and organization.",
+                link: "https://quickbooks.intuit.com", // Example Link
+                image: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 3,
+                title: "Real Estate Listing Portal (Frontend)",
+                category: "Web Developer",
+                tool: "React / Tailwind CSS",
+                description: "Building a fast, responsive frontend application with dynamic search filtering and state management.",
+                link: "https://github.com", // Example Link
+                image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 4,
+                title: "Tech Product Launch Video",
+                category: "Video Editor",
+                tool: "Premiere Pro / After Effects",
+                description: "Editing video clips with effects and sound to create a professional final product.",
+                link: "https://youtube.com", // Example Link
+                image: "https://images.unsplash.com/photo-1574717432707-c25419be0f89?auto=format&fit=crop&w=800&q=80"
+            },
+            {
+                id: 5,
+                title: "Brand Identity UI/UX",
+                category: "Web Design",
+                tool: "Figma / Adobe XD",
+                description: "Designing the complete user interface and experience for a new software product, focusing on accessibility.",
+                link: "https://dacadblog.com", // Example Link
+                image: "https://images.unsplash.com/photo-1626785774573-4b7993125651?auto=format&fit=crop&w=800&q=80"
+            }
+        ];
+
+        const SERVICES = [
+            {
+                title: "Full Stack Development",
+                desc: "Building complete web applications from database architecture to highly interactive user interfaces.",
+                icon: <Monitor className="w-6 h-6 text-cyan-400" />
+            },
+            {
+                title: "Technical Consulting",
+                desc: "Advising on software architecture, performance optimization, and selecting the right technology stack.",
+                icon: <Terminal className="w-6 h-6 text-purple-400" />
+            },
+            {
+                title: "Financial Management",
+                desc: "Computerised accounting services to ensure your financial records are accurate and organized.",
+                icon: <Calculator className="w-6 h-6 text-green-400" />
+            }
+        ];
+
+        // --- EXPERIENCE_DATA has been removed ---
+        
+        // --- Helper Components ---
+
+        const InputField = ({ label, name, type, value, onChange, required }) => (
+            <div>
+                <label htmlFor={name} className="block text-sm font-medium text-slate-300 mb-1">
+                    {label} {required && <span className="text-red-500">*</span>}
+                </label>
+                <input
+                    id={name}
+                    name={name}
+                    type={type}
+                    value={value}
+                    onChange={onChange}
+                    required={required}
+                    className="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:ring-cyan-500 focus:border-cyan-500 transition duration-150 shadow-inner"
+                    placeholder={`Enter your ${label.toLowerCase()}`}
+                />
+            </div>
+        );
+
+        const TextAreaField = ({ label, name, value, onChange, required }) => (
+            <div>
+                <label htmlFor={name} className="block text-sm font-medium text-slate-300 mb-1">
+                    {label} {required && <span className="text-red-500">*</span>}
+                </label>
+                <textarea
+                    id={name}
+                    name="message"
+                    rows="4"
+                    value={value}
+                    onChange={onChange}
+                    required={required}
+                    className="w-full px-4 py-2 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-500 focus:ring-cyan-500 focus:border-cyan-500 transition duration-150 shadow-inner resize-none"
+                    placeholder="Tell me about your project, needs, or questions."
+                ></textarea>
+            </div>
+        );
+
+        // --- Timeline Components (Removed) ---
+        // TimelineItem and Experience components have been removed.
+
+        // --- Other Components ---
+
+        const PortfolioCard = ({ item }) => {
+            const getIcon = (cat) => {
+                if (cat.includes("Design") && !cat.includes("Web")) return <PenTool size={14} />;
+                if (cat.includes("Web Developer")) return <Code2 size={14} />;
+                if (cat.includes("Video")) return <Video size={14} />;
+                if (cat.includes("Accounting")) return <Calculator size={14} />;
+                return <Layout size={14} />;
+            }
+
+            return (
+                <div className="group relative bg-slate-900 border border-slate-800 rounded-xl overflow-hidden hover:border-cyan-500/50 transition-all duration-300 flex flex-col h-full hover:shadow-2xl hover:shadow-cyan-500/10">
+                <div className="h-48 w-full relative overflow-hidden">
+                    <img 
+                    src={item.image} 
+                    alt={item.title}
+                    className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
+                    // Fix: Corrected 'onerror' to 'onError' for React compatibility
+                    onError={(e) => { e.target.onError = null; e.target.src = 'https://placehold.co/800x480/1e293b/cbd5e1?text=Project+Image'; }}
+                    />
+                    <div className="absolute inset-0 bg-slate-900/40 group-hover:bg-slate-900/20 transition-all" />
+                    
+                    <div className="absolute bottom-3 left-3">
+                    <span className="bg-slate-950/80 backdrop-blur-md px-3 py-1 rounded-full text-xs font-mono text-white flex items-center gap-2 border border-white/10 shadow-lg">
+                        {item.tool}
+                    </span>
+                    </div>
+                </div>
+
+                <div className="p-6 flex flex-col flex-grow">
+                    <div className="flex justify-between items-start mb-2">
+                    <h3 className="text-xl font-bold text-white group-hover:text-cyan-400 transition-colors">{item.title}</h3>
+                    </div>
+                    <div className="text-xs font-semibold text-cyan-500 mb-2 uppercase tracking-wide flex items-center gap-1">
+                        {getIcon(item.category)}
+                        {item.category}
+                    </div>
+                    <p className="text-slate-400 text-sm mb-4 flex-grow">{item.description}</p>
+                    
+                    <div className="relative mt-auto">
+                        <a 
+                            href={item.link} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-400 hover:text-cyan-300 transition-colors group-hover:translate-x-1 duration-300"
+                        >
+                            View Project <ExternalLink size={16} />
+                        </a>
+                    </div>
+                </div>
+                </div>
+            );
+        };
+
+        const Navbar = ({ isOpen, setIsOpen }) => (
+            <nav className="fixed top-0 w-full z-50 bg-slate-950/80 backdrop-blur-md border-b border-slate-800">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex justify-between items-center h-16">
+                    <div className="flex items-center gap-2">
+                    <Briefcase className="text-cyan-400" size={24} />
+                    <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-purple-500">
+                        Zachary Ismail
+                    </span>
+                    </div>
+                    
+                    <div className="hidden md:flex items-center space-x-8">
+                    <a href="#about" className="text-slate-300 hover:text-white transition-colors">About</a>
+                    {/* Experience link removed */}
+                    <a href="#skills" className="text-slate-300 hover:text-white transition-colors">Skills</a>
+                    <a href="#portfolio" className="text-slate-300 hover:text-white transition-colors">Portfolio</a>
+                    <a href="#contact" className="px-4 py-2 bg-cyan-500 hover:bg-cyan-600 text-slate-900 font-bold rounded-lg transition-all">
+                        Hire Me
+                    </a>
+                    </div>
+
+                    <div className="md:hidden">
+                    <button onClick={() => setIsOpen(!isOpen)} className="text-slate-300">
+                        {isOpen ? <X size={24} /> : <Menu size={24} />}
+                    </button>
+                    </div>
+                </div>
+                </div>
+
+                {isOpen && (
+                <div className="md:hidden bg-slate-900 border-b border-slate-800 p-4">
+                    <div className="flex flex-col space-y-4">
+                    <a href="#about" onClick={() => setIsOpen(false)} className="text-slate-300">About</a>
+                    {/* Experience link removed */}
+                    <a href="#skills" onClick={() => setIsOpen(false)} className="text-slate-300">Skills</a>
+                    <a href="#portfolio" onClick={() => setIsOpen(false)} className="text-slate-300">Portfolio</a>
+                    <a href="#contact" onClick={() => setIsOpen(false)} className="text-cyan-400 font-bold">Hire Me</a>
+                    </div>
+                </div>
+                )}
+            </nav>
+        );
+
+        const Hero = () => (
+            <section id="about" className="pt-32 pb-20 px-4 relative overflow-hidden">
+                <div className="absolute top-20 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl -z-10 animate-pulse"></div>
+                <div className="absolute bottom-0 left-0 w-72 h-72 bg-purple-500/10 rounded-full blur-3xl -z-10"></div>
+
+                <div className="max-w-7xl mx-auto text-center md:text-left flex flex-col md:flex-row items-center gap-12">
+                <div className="md:w-1/2">
+                    <div className="inline-block px-3 py-1 mb-4 rounded-full bg-slate-800 border border-slate-700 text-cyan-400 text-sm font-medium">
+                    Software Development Specialist
+                    </div>
+                    <h1 className="text-5xl md:text-7xl font-bold text-white leading-tight mb-6">
+                    I am a <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">
+                        Software Engineer
+                    </span>
+                    </h1>
+                    <p className="text-lg text-slate-400 mb-8 max-w-lg mx-auto md:mx-0">
+                    I architect and build robust, scalable software solutions, specializing in full-stack web development. I focus on performance, clean code architecture, and transforming complex requirements into elegant, user-centric digital products.
+                    </p>
+                    <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                    <a href="#portfolio" className="px-8 py-3 bg-white text-slate-900 rounded-lg font-bold hover:bg-slate-200 transition-colors flex items-center justify-center gap-2">
+                        View Work <ChevronRight size={18} />
+                    </a>
+                    <a href="#contact" className="px-8 py-3 bg-slate-900 text-white border border-slate-700 rounded-lg font-bold hover:bg-slate-800 transition-colors">
+                        Contact Me
+                    </a>
+                    </div>
+                    
+                    <div className="mt-12 flex items-center justify-center md:justify-start gap-6 text-slate-500">
+                    <Github className="hover:text-white cursor-pointer transition-colors" />
+                    <Twitter className="hover:text-blue-400 cursor-pointer transition-colors" />
+                    <Linkedin className="hover:text-blue-600 cursor-pointer transition-colors" />
+                    </div>
+                </div>
+
+                {/* Right Column: Code block visualization */}
+                <div className="md:w-1/2 w-full relative">
+                    <div className="bg-slate-900 rounded-xl border border-slate-800 shadow-2xl overflow-hidden">
+                    <div className="bg-slate-950 px-4 py-3 border-b border-slate-800 flex items-center gap-2">
+                        <div className="w-3 h-3 rounded-full bg-red-500"></div>
+                        <div className="w-3 h-3 rounded-full bg-yellow-500"></div>
+                        <div className="w-3 h-3 rounded-full bg-green-500"></div>
+                        <span className="ml-2 text-xs text-slate-500 font-mono">zachary_ismail.json</span>
+                    </div>
+                    <div className="p-6 font-mono text-sm">
+                        <div className="text-slate-400">
+                        <span className="text-purple-400">const</span> <span className="text-blue-400">engineer</span> = {'{'}
+                        </div>
+                        <div className="pl-4 text-slate-300">
+                        focus: [<span className="text-green-400">'Full Stack'</span>, <span className="text-green-400">'Architecture'</span>, <span className="text-green-400">'Optimization'</span>],
+                        </div>
+                        <div className="pl-4 text-slate-300">
+                        frameworks: [<span className="text-green-400">'React'</span>, <span className="text-green-400">'Node'</span>, <span className="text-green-400">'SQL/NoSQL'</span>],
+                        </div>
+                        <div className="pl-4 text-slate-300">
+                        tools: [<span className="text-orange-400">'TypeScript'</span>, <span className="text-orange-400">'Tailwind'</span>, <span className="text-orange-400">'Git'</span>],
+                        </div>
+                        <div className="pl-4 text-slate-300">
+                        status: <span className="text-cyan-400">openToProjects</span>
+                        </div>
+                        <div className="text-slate-400">{'}'};</div>
+                        <div className="mt-4 text-slate-500 animate-pulse">_</div>
+                    </div>
+                    </div>
+                </div>
+                </div>
+            </section>
+        );
+
+        // --- Contact Form Component (Unchanged) ---
+        const ContactForm = () => {
+            const [formData, setFormData] = useState({
+                name: '',
+                email: '',
+                subject: '',
+                message: ''
+            });
+            const [status, setStatus] = useState('idle'); // idle, loading, success, error
+
+            const handleChange = (e) => {
+                const { name, value } = e.target;
+                setFormData(prev => ({ ...prev, [name]: value }));
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                
+                if (!formData.name || !formData.email || !formData.message) {
+                    setStatus('error');
+                    return;
+                }
+
+                setStatus('loading');
+
+                // Simulate API call delay (1.5 seconds)
+                setTimeout(() => {
+                    // In a real application, replace this with an actual fetch request to a server.
+                    console.log('Form Submitted (Simulation):', formData);
+                    
+                    setStatus('success');
+                    // Clear form after simulated successful submission
+                    setFormData({ name: '', email: '', subject: '', message: '' }); 
+                }, 1500);
+            };
+
+            return (
+                <section id="contact" className="py-24 px-4 bg-slate-900 border-t border-slate-800">
+                    <div className="max-w-4xl mx-auto">
+                        <div className="text-center mb-12">
+                            <h2 className="text-4xl font-extrabold text-white mb-3">Get in Touch</h2>
+                            <p className="text-lg text-slate-400">
+                                I'm currently accepting new projects. Send a message and let's discuss your needs.
+                            </p>
+                        </div>
+                        
+                        <div className="bg-slate-950 p-8 md:p-12 rounded-2xl shadow-2xl border border-slate-800">
+                            <form onSubmit={handleSubmit} className="space-y-6">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <InputField 
+                                        label="Full Name" 
+                                        name="name" 
+                                        type="text" 
+                                        value={formData.name} 
+                                        onChange={handleChange} 
+                                        required 
+                                    />
+                                    <InputField 
+                                        label="Email Address" 
+                                        name="email" 
+                                        type="email" 
+                                        value={formData.email} 
+                                        onChange={handleChange} 
+                                        required 
+                                    />
+                                </div>
+                                
+                                <InputField 
+                                    label="Subject" 
+                                    name="subject" 
+                                    type="text" 
+                                    value={formData.subject} 
+                                    onChange={handleChange} 
+                                />
+
+                                <TextAreaField 
+                                    label="Your Message" 
+                                    name="message" 
+                                    value={formData.message} 
+                                    onChange={handleChange} 
+                                    required 
+                                />
+
+                                <button
+                                    type="submit"
+                                    disabled={status === 'loading'}
+                                    className="w-full py-3 bg-cyan-600 text-white font-bold rounded-lg transition-all transform hover:bg-cyan-500 disabled:bg-slate-700 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                >
+                                    {status === 'loading' && <span className="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full"></span>}
+                                    {status === 'loading' ? 'Sending...' : 'Send Message'}
+                                </button>
+                            </form>
+
+                            {status === 'success' && (
+                                <div className="mt-6 p-4 bg-green-500/10 border border-green-500/50 text-green-300 rounded-lg flex items-center gap-2">
+                                    <Check size={20} />
+                                    Message sent successfully! I'll get back to you soon.
+                                </div>
+                            )}
+
+                            {status === 'error' && (
+                                <div className="mt-6 p-4 bg-red-500/10 border border-red-500/50 text-red-300 rounded-lg flex items-center gap-2">
+                                    <X size={20} />
+                                    Please fill out all required fields (Name, Email, Message) before submitting.
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+        // --- End Contact Form Component ---
+
+
+        function App() {
+            const [filter, setFilter] = useState('All');
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+            const CATEGORIES = ['All', 'Web Design', 'Web Developer', 'Accounting', 'Video Editor', 'Graphic Design'];
+
+            const filteredItems = filter === 'All' 
+                ? PORTFOLIO_ITEMS 
+                : PORTFOLIO_ITEMS.filter(item => item.category === filter);
+
+            return (
+                <div className="min-h-screen bg-slate-950 text-slate-200 selection:bg-cyan-500/30">
+                <Navbar isOpen={isMenuOpen} setIsOpen={setIsMenuOpen} />
+                
+                <main>
+                    <Hero />
+                    {/* Experience section removed */}
+
+                    <section id="skills" className="py-12 border-y border-slate-900 bg-slate-950/50">
+                    <div className="max-w-7xl mx-auto px-4">
+                        <p className="text-center text-slate-500 mb-6 font-mono text-sm tracking-wider uppercase">Software & Technologies</p>
+                        <div className="flex flex-wrap justify-center gap-4">
+                        {SKILLS.map((skill, index) => (
+                            <span key={index} className="px-4 py-2 bg-slate-900 border border-slate-800 rounded-full text-slate-300 hover:border-cyan-500/30 hover:text-cyan-400 transition-all cursor-default">
+                            {skill}
+                            </span>
+                        ))}
+                        </div>
+                    </div>
+                    </section>
+
+                    <section id="portfolio" className="py-24 px-4">
+                    <div className="max-w-7xl mx-auto">
+                        {/* CENTERED FEATURED WORK */}
+                        <div className="text-center mb-12">
+                            <h2 className="text-3xl font-bold text-white mb-2">Featured Work</h2>
+                            <p className="text-slate-400">Selected projects across design, development, and finance.</p>
+                        </div>
+                        
+                        <div className="mb-8 overflow-x-auto pb-4">
+                        <div className="flex gap-2 min-w-max md:justify-center">
+                            {CATEGORIES.map(cat => (
+                            <button
+                                key={cat}
+                                onClick={() => setFilter(cat)}
+                                className={`px-4 py-2 rounded-md text-sm font-medium transition-all whitespace-nowrap border ${
+                                filter === cat 
+                                    ? 'bg-cyan-500/10 border-cyan-500 text-cyan-400' 
+                                    : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
+                                }`}
+                            >
+                                {cat}
+                            </button>
+                            ))}
+                        </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {filteredItems.map(item => (
+                            <PortfolioCard key={item.id} item={item} />
+                        ))}
+                        </div>
+                    </div>
+                    </section>
+
+                    <section className="py-24 bg-slate-900 px-4">
+                    <div className="max-w-7xl mx-auto">
+                        <h2 className="text-3xl font-bold text-white mb-12 text-center">My Expertise</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        {SERVICES.map((service, idx) => (
+                            <div key={idx} className="p-8 rounded-2xl bg-slate-950 border border-slate-800 hover:border-purple-500/30 transition-all">
+                            <div className="w-12 h-12 rounded-lg bg-slate-900 flex items-center justify-center mb-6 border border-slate-800">
+                                {service.icon}
+                            </div>
+                            <h3 className="text-xl font-bold text-white mb-3">{service.title}</h3>
+                            <p className="text-slate-400 leading-relaxed">{service.desc}</p>
+                            </div>
+                        ))}
+                        </div>
+                    </div>
+                    </section>
+                    
+                    <ContactForm />
+
+                </main>
+
+                <footer className="py-8 border-t border-slate-900 text-center text-slate-600 text-sm">
+                    <p>© 2024 Zachary Ismail. Built with React & Tailwind.</p>
+                </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
